@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII display profile for signed-in Tech WinISO Hub users.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Public display name shown in the account menu."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["displayName", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing a user's email address.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "User email address (private to owner and admin)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "VirtualUsbProduct": {
+      "title": "VirtualUsbProduct",
+      "description": "Digital Virtual USB toolkit listing displayed in the store.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "imageAlt": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "format": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "includes": { "type": "array", "description": "Up to 12 checklist strings." },
+        "variants": { "type": "array", "description": "Up to 6 layout/price objects." },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "subtitle",
+        "description",
+        "image",
+        "imageAlt",
+        "format",
+        "includes",
+        "variants",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WindowsIso": {
+      "title": "WindowsIso",
+      "description": "Windows ISO release metadata and official Microsoft references.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "build": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "architecture": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "fileSize": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "releaseDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "supportStatus": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sourceLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "officialUrl": { "type": "string", "minLength": 8, "maxLength": 400 },
+        "editions": { "type": "array" },
+        "requirements": { "type": "array" },
+        "verifyCommand": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "description",
+        "version",
+        "build",
+        "architecture",
+        "fileSize",
+        "releaseDate",
+        "supportStatus",
+        "sourceLabel",
+        "officialUrl",
+        "editions",
+        "requirements",
+        "verifyCommand",
+        "notes",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Tutorial": {
+      "title": "Tutorial",
+      "description": "Technology walkthrough and step-by-step guide.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "published": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "imageAlt": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "intro": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "steps": { "type": "array" },
+        "tip": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "category",
+        "title",
+        "excerpt",
+        "readTime",
+        "published",
+        "image",
+        "imageAlt",
+        "intro",
+        "steps",
+        "tip",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question displayed in the FAQ accordion.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Activation", "Bootable USB", "Hardware", "Safety"]
+        },
+        "question": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "question", "answer", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Virtual USB customer order request persisted in Firestore.",
+      "type": "object",
+      "properties": {
+        "orderRef": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "pattern": "^WIN-USB-[A-Z0-9]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerEmail": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "items": { "type": "array", "description": "Up to 20 line item objects." },
+        "subtotal": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processing", "fulfilled", "cancelled"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderRef",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "items",
+        "subtotal",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor contact form inquiry reviewed by the admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "resolved"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "topic", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner/admin readable non-PII user display profile."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII subcollection storing user email address."
+    },
+    "/virtual_usbs/{productId}": {
+      "schema": { "$ref": "#/entities/VirtualUsbProduct" },
+      "description": "Publicly readable Virtual USB product catalog managed by admin."
+    },
+    "/windows_isos/{isoId}": {
+      "schema": { "$ref": "#/entities/WindowsIso" },
+      "description": "Publicly readable Windows ISO metadata catalog managed by admin."
+    },
+    "/tutorials/{tutorialId}": {
+      "schema": { "$ref": "#/entities/Tutorial" },
+      "description": "Publicly readable Tutorials & Guides collection managed by admin."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Publicly readable FAQ accordion items managed by admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer Virtual USB orders isolated by owner userId or admin."
+    },
+    "/contact_messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form submissions writable publicly and readable only by admin."
+    }
+  }
+}

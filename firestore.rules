@@ -1,0 +1,418 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Helpers ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'learnwithtechshourya@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---- Entity Validation Blueprints (Anti-Update-Gap) ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['displayName', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])
+        && isBoundedString(data.displayName, 1, 100)
+        && (!('photoUrl' in data) || isBoundedString(data.photoUrl, 0, 500))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && isBoundedString(data.email, 3, 254)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVirtualUsb(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'subtitle', 'description', 'image', 'imageAlt',
+          'format', 'includes', 'variants', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'subtitle', 'description', 'image', 'imageAlt',
+          'format', 'includes', 'variants', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.id, 1, 64)
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == docId
+        && isBoundedString(data.name, 1, 120)
+        && isBoundedString(data.subtitle, 1, 160)
+        && isBoundedString(data.description, 1, 1000)
+        && isBoundedString(data.image, 1, 600)
+        && isBoundedString(data.imageAlt, 1, 240)
+        && isBoundedString(data.format, 1, 120)
+        && data.includes is list
+        && data.includes.size() >= 1
+        && data.includes.size() <= 12
+        && data.includes[0] is string
+        && data.variants is list
+        && data.variants.size() >= 1
+        && data.variants.size() <= 6
+        && data.variants[0] is map
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWindowsIso(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'tagline', 'description', 'version', 'build',
+          'architecture', 'fileSize', 'releaseDate', 'supportStatus',
+          'sourceLabel', 'officialUrl', 'editions', 'requirements',
+          'verifyCommand', 'notes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'tagline', 'description', 'version', 'build',
+          'architecture', 'fileSize', 'releaseDate', 'supportStatus',
+          'sourceLabel', 'officialUrl', 'editions', 'requirements',
+          'verifyCommand', 'notes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.id, 1, 32)
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == docId
+        && isBoundedString(data.name, 1, 80)
+        && isBoundedString(data.tagline, 1, 140)
+        && isBoundedString(data.description, 1, 1000)
+        && isBoundedString(data.version, 1, 60)
+        && isBoundedString(data.build, 1, 60)
+        && isBoundedString(data.architecture, 1, 100)
+        && isBoundedString(data.fileSize, 1, 60)
+        && isBoundedString(data.releaseDate, 1, 40)
+        && isBoundedString(data.supportStatus, 1, 80)
+        && isBoundedString(data.sourceLabel, 1, 80)
+        && isBoundedString(data.officialUrl, 8, 400)
+        && data.officialUrl.matches('^https://.*')
+        && data.editions is list
+        && data.editions.size() >= 1
+        && data.editions.size() <= 10
+        && data.editions[0] is string
+        && data.requirements is list
+        && data.requirements.size() >= 1
+        && data.requirements.size() <= 12
+        && data.requirements[0] is map
+        && isBoundedString(data.verifyCommand, 1, 400)
+        && isBoundedString(data.notes, 1, 1200)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTutorial(data, docId) {
+      return data.keys().hasAll([
+          'id', 'category', 'title', 'excerpt', 'readTime', 'published',
+          'image', 'imageAlt', 'intro', 'steps', 'tip', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'category', 'title', 'excerpt', 'readTime', 'published',
+          'image', 'imageAlt', 'intro', 'steps', 'tip', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.id, 1, 80)
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == docId
+        && isBoundedString(data.category, 1, 50)
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.excerpt, 1, 400)
+        && isBoundedString(data.readTime, 1, 40)
+        && isBoundedString(data.published, 1, 40)
+        && isBoundedString(data.image, 1, 600)
+        && isBoundedString(data.imageAlt, 1, 240)
+        && isBoundedString(data.intro, 1, 1200)
+        && data.steps is list
+        && data.steps.size() >= 1
+        && data.steps.size() <= 15
+        && data.steps[0] is map
+        && isBoundedString(data.tip, 0, 600)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFaq(data, docId) {
+      return data.keys().hasAll([
+          'id', 'category', 'question', 'answer', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'category', 'question', 'answer', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.id, 1, 80)
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.id == docId
+        && data.category in ['Activation', 'Bootable USB', 'Hardware', 'Safety']
+        && isBoundedString(data.question, 5, 300)
+        && isBoundedString(data.answer, 5, 2000)
+        && data.sortOrder is number
+        && data.sortOrder >= 0
+        && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderRef', 'userId', 'customerName', 'customerEmail',
+          'items', 'subtotal', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderRef', 'userId', 'customerName', 'customerEmail',
+          'items', 'subtotal', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.orderRef, 5, 40)
+        && data.orderRef.matches('^WIN-USB-[A-Z0-9]+$')
+        && isBoundedString(data.userId, 1, 128)
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isBoundedString(data.customerName, 1, 120)
+        && isBoundedString(data.customerEmail, 3, 254)
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 20
+        && data.items[0] is map
+        && data.subtotal is number
+        && data.subtotal > 0
+        && data.subtotal <= 100000
+        && data.status in ['pending', 'processing', 'fulfilled', 'cancelled']
+        && (!('adminNotes' in data) || isBoundedString(data.adminNotes, 0, 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'topic', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'topic', 'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.name, 1, 120)
+        && isBoundedString(data.email, 3, 254)
+        && isBoundedString(data.topic, 1, 80)
+        && isBoundedString(data.message, 10, 3000)
+        && data.status in ['new', 'read', 'resolved']
+        && (!('adminNotes' in data) || isBoundedString(data.adminNotes, 0, 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Users (Non-PII Profile) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().updatedAt == request.time
+        && (isOwner(userId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Isolated PII subcollection (email address)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().email == request.auth.token.email
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && docId == 'info' && isAdmin();
+      }
+    }
+
+    // ---- Public Catalog: Virtual USB Products ----
+    match /virtual_usbs/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidVirtualUsb(incoming(), productId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidVirtualUsb(incoming(), productId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subtitle', 'description', 'image', 'imageAlt',
+          'format', 'includes', 'variants', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // ---- Public Catalog: Windows ISOs ----
+    match /windows_isos/{isoId} {
+      allow get: if isValidId(isoId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(isoId)
+        && isValidWindowsIso(incoming(), isoId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(isoId)
+        && isValidWindowsIso(incoming(), isoId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tagline', 'description', 'version', 'build',
+          'architecture', 'fileSize', 'releaseDate', 'supportStatus',
+          'sourceLabel', 'officialUrl', 'editions', 'requirements',
+          'verifyCommand', 'notes', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(isoId);
+    }
+
+    // ---- Public Catalog: Tutorials & Guides ----
+    match /tutorials/{tutorialId} {
+      allow get: if isValidId(tutorialId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(tutorialId)
+        && isValidTutorial(incoming(), tutorialId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(tutorialId)
+        && isValidTutorial(incoming(), tutorialId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'excerpt', 'readTime', 'published',
+          'image', 'imageAlt', 'intro', 'steps', 'tip', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(tutorialId);
+    }
+
+    // ---- Public Catalog: FAQ Items ----
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(faqId)
+        && isValidFaq(incoming(), faqId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(faqId)
+        && isValidFaq(incoming(), faqId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'question', 'answer', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(faqId);
+    }
+
+    // ---- Customer Orders (PII & Owner Isolated) ----
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().customerEmail == request.auth.token.email
+        && incoming().status == 'pending'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == existing().userId
+        && incoming().orderRef == existing().orderRef
+        && incoming().customerEmail == existing().customerEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // ---- Contact Form Inquiries (Public Write, Admin Read/Manage) ----
+    match /contact_messages/{msgId} {
+      allow get: if isValidId(msgId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(msgId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(msgId)
+        && isValidContactMessage(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().topic == existing().topic
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(msgId);
+    }
+  }
+}
