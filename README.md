@@ -1,20 +1,59 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 🚀 TechWinISO Hub
 
-# Run and deploy your AI Studio app
+**Your Digital Technology Destination**
 
-This contains everything you need to run your app locally.
+TechWinISO Hub is a modern digital platform designed to provide users with useful technology resources, Windows-related downloads, PC recovery solutions, troubleshooting guides, and essential digital tools.
 
-View your app in AI Studio: https://ai.studio/apps/25beff39-acda-46a3-97ea-8a8b70d097a2
+Our goal is to make technology resources easier to discover and access through a clean, organized, and user-friendly platform.
 
-## Run Locally
+## 🌐 About the Project
 
-**Prerequisites:**  Node.js
+TechWinISO Hub brings together useful digital resources for Windows users, PC enthusiasts, students, and technology lovers.
+
+The platform focuses on providing an accessible experience with modern design, organized categories, and convenient navigation.
+
+## ✨ Features
+
+- 💻 Windows 10 Resources
+- 🖥️ Windows 11 Resources
+- 🛠️ PC Recovery Solutions
+- ⚙️ Troubleshooting Resources
+- 📦 Digital Downloads
+- 📚 Technology Guides and Tutorials
+- 🎨 Modern Dark Blue UI
+- 🔮 Glassmorphism Design
+- 📱 Responsive Website Layout
+
+## 🎯 Our Mission
+
+Our mission is to create a reliable digital destination where users can explore technology resources, discover useful tools, and find practical solutions for their computing needs.
+
+## 🛠️ Technologies
+
+The website may use modern web technologies such as:
+
+- HTML5
+- CSS3
+- JavaScript
+- Responsive Web Design
+
+## 📌 Project Goals
+
+- Improve accessibility to digital resources.
+- Build a clean and professional user interface.
+- Expand the collection of technology resources.
+- Provide useful guides and tutorials.
+- Continuously improve the platform.
+
+## ⚠️ Disclaimer
+
+TechWinISO Hub is an independent digital resource platform. All trademarks, software names, and product names belong to their respective owners. Users should obtain software from legitimate sources and follow applicable licensing requirements.
+
+## 📬 Connect With Us
+
+**Project:** TechWinISO Hub
 
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+---
+
+**TechWinISO Hub – Download. Discover. Innovate.**
